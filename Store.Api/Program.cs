@@ -1,0 +1,37 @@
+using MediatR;
+
+using Microsoft.EntityFrameworkCore;
+
+using Store.Application;
+using Store.Infrastructure;
+using Store.Infrastructure.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+	options.UseSqlServer(
+		builder.Configuration.GetConnectionString("DefaultConnection"),
+		options => options.MigrationsAssembly("Store.Api"));
+});
+
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure();
+
+var app = builder.Build();
+
+app.MapGet("/", () => "Hello World!");
+
+app.MapGet("v1/products/{id}", async (
+	ISender sender,
+	Guid id,
+	CancellationToken cancellationToken) =>
+{
+	var command = new Store.Application.UseCases.Products.GetById.Command(id);
+	var result = await sender.Send(command, cancellationToken);
+	return result.IsSuccess
+		? Results.Ok(result.Value)
+		: Results.BadRequest(result.Error);
+});
+
+app.Run();
