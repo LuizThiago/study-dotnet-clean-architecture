@@ -13,4 +13,7 @@ public class ProductRepository(AppDbContext context) : IProductRepository
 		=> await context.Products
 	 		.Where(specification.ToExpression())
 	 		.FirstOrDefaultAsync(cancellationToken);
+
+	public async Task CreateAsync(Product product, CancellationToken cancellationToken = default)
+		=> await context.Products.AddAsync(product, cancellationToken);
 }

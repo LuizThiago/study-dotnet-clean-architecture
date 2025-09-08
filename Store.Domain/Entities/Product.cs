@@ -4,5 +4,5 @@ namespace Store.Domain.Entities;
 
 public class Product : Entity, IAggregateRoot
 {
-	public string Title { get; private set; } = string.Empty;
+	public string Title { get; set; } = string.Empty;
 }

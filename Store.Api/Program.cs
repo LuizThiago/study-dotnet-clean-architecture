@@ -34,4 +34,13 @@ app.MapGet("v1/products/{id}", async (
 		: Results.BadRequest(result.Error);
 });
 
+app.MapPost("v1/products", async (
+	ISender sender,
+	Store.Application.UseCases.Products.Create.Command command,
+	CancellationToken cancellationToken) =>
+{
+	var result = await sender.Send(command, cancellationToken);
+	return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
+});
+
 app.Run();
